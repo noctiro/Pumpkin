@@ -1128,7 +1128,8 @@ impl PluginManager {
                 .unwrap_or_else(|_| Err("on_load panicked".to_string()));
             match result {
                 Ok(()) => {
-                    // Update plugin state to loaded
+                    // A waiting unload must not count this task's context as an external reference.
+                    drop(context);
                     let still_reserved = {
                         let mut plugins = self_ref_clone
                             .plugins
